@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="max-w-lg mx-auto bg-white p-8 rounded shadow">
+
+<h1 class="text-xl font-bold mb-4">User Profile</h1>
+
+<p><b>Username:</b> {{ user.username }}</p>
+<p><b>Email:</b> {{ user.email }}</p>
+<p><b>Phone:</b> {{ profile.phone_number }}</p>
+<p><b>Address:</b> {{ profile.address }}</p>
+
+</div>
+{% endblock %}

@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+
+{% block title %}Payment Successful{% endblock %}
+
+{% block content %}
+
+<style>
+.success-card {
+    background: linear-gradient(to bottom right, #ffffff, #f9fafb);
+    border-radius: 18px;
+    padding: 32px;
+    box-shadow: 0 20px 40px rgba(0,0,0,.08);
+}
+.success-icon {
+    background: #dcfce7;
+    width: 80px;
+    height: 80px;
+    border-radius: 999px;
+    margin: auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.order-box {
+    background: #f8fafc;
+    border: 1px dashed #c7d2fe;
+}
+.btn-home {
+    background: linear-gradient(to right, #4f46e5, #6366f1);
+    transition: .2s ease;
+}
+.btn-home:hover {
+    filter: brightness(110%);
+    transform: translateY(-1px);
+}
+</style>
+
+<div class="max-w-2xl mx-auto mt-10 success-card text-center">
+
+<div class="success-icon mb-6">
+    <svg class="w-10 h-10 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+    </svg>
+</div>
+
+<h1 class="text-3xl font-bold text-gray-900">Payment Successful 🎉</h1>
+<p class="text-gray-600 mt-2">Your transaction was completed successfully.</p>
+
+<div class="order-box text-left mt-6 rounded-xl p-6">
+
+    <p class="mb-2"><strong>Order ID:</strong> {{ order.id }}</p>
+    <p class="mb-2"><strong>Payment ID:</strong> {{ order.razorpay_payment_id }}</p>
+    <p class="mb-2"><strong>Pet:</strong> {{ pet.name }}</p>
+    <p class="mb-2"><strong>Amount Paid:</strong> ₹{{ order.amount }}</p>
+
+</div>
+
+<p class="text-sm text-gray-500 mt-4">
+    We’ve sent a confirmation email to your registered address.
+</p>
+
+<a href="{% url 'home' %}" class="btn-home inline-block mt-6 px-6 py-3 text-white font-semibold rounded-lg shadow-md">
+    Back to Listings
+</a>
+
+</div>
+
+{% endblock %}

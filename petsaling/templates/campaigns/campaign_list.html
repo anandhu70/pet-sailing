@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% block title %}Campaigns{% endblock %}
+
+{% block content %}
+
+<div class="max-w-6xl mx-auto">
+
+    <div class="flex justify-between items-center mb-6">
+        <h1 class="text-3xl font-bold">🎯 Active Campaigns</h1>
+
+        {% if user.is_superuser %}
+        <a href="{% url 'campaign_add' %}" 
+           class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded shadow">
+            + Add Campaign
+        </a>
+        {% endif %}
+    </div>
+
+    <div class="grid md:grid-cols-3 gap-6">
+
+        {% for campaign in campaigns %}
+        <div class="bg-white rounded shadow overflow-hidden">
+
+            {% if campaign.image %}
+            <img src="{{ campaign.image.url }}" 
+                 class="h-44 w-full object-cover">
+            {% endif %}
+
+            <div class="p-4">
+
+                <h3 class="font-bold text-lg">{{ campaign.title }}</h3>
+
+                <p class="text-gray-600 text-sm mt-2">
+                    {{ campaign.description|truncatewords:18 }}
+                </p>
+
+                <p class="text-xs text-gray-400 mt-2">
+                    From {{ campaign.start_date }} to {{ campaign.end_date }}
+                </p>
+
+                {% if user.is_superuser %}
+                <div class="mt-4 flex justify-between">
+                    <a href="{% url 'campaign_edit' campaign.pk %}" 
+                       class="text-indigo-600 hover:underline">
+                        Edit
+                    </a>
+
+                    <a href="{% url 'campaign_delete' campaign.pk %}" 
+                       class="text-red-600 hover:underline">
+                        Delete
+                    </a>
+                </div>
+                {% endif %}
+
+            </div>
+        </div>
+        {% empty %}
+        <p>No campaigns at the moment.</p>
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{% endblock %}

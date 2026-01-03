@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+{% block title %}Pet Buyers{% endblock %}
+
+{% block content %}
+
+<style>
+.card {
+    background:white;
+    border-radius:12px;
+    padding:16px;
+    box-shadow:0 6px 12px rgba(0,0,0,.05);
+}
+.badge {
+  padding:4px 10px;
+  border-radius:999px;
+  font-weight:600;
+  font-size:12px;
+}
+.status-select {
+  padding:6px 8px;
+  border-radius:6px;
+  border:1px solid #c7d2fe;
+  background:white;
+}
+</style>
+
+<div class="max-w-6xl mx-auto space-y-6">
+
+<h1 class="text-3xl font-bold text-gray-800">📦 Pet Buyers & Orders</h1>
+
+{% for order in orders %}
+
+<div class="card grid grid-cols-1 md:grid-cols-4 gap-4">
+
+<!-- PET -->
+<div>
+  <strong>🐾 Pet</strong><br>
+  {{ order.pet.name }} ({{ order.pet.species }})
+</div>
+
+<!-- BUYER -->
+<div>
+    <strong>👤 Buyer</strong><br>
+    {{ order.user.username }}<br>
+    📧 {{ order.user.email }}
+
+    {% with profile=order.user.userprofile %}
+        <div class="mt-2 text-sm">
+            📞 {{ profile.phone_number|default:"Not given" }} <br>
+            🏠 {{ profile.address|default:"No address" }}
+        </div>
+    {% endwith %}
+</div>
+
+<!-- PAYMENT -->
+<div>
+  <strong>💳 Payment</strong><br>
+  ₹ {{ order.amount }} <br>
+  ID: {{ order.razorpay_payment_id|default:"Pending" }} <br>
+
+  <span class="badge bg-green-100 text-green-800">Paid</span>
+</div>
+
+<!-- DELIVERY STATUS -->
+<div>
+    <strong>🚚 Delivery</strong><br>
+
+    <form method="POST" class="mt-2 flex gap-2 items-center">
+      {% csrf_token %}
+      <input type="hidden" name="order_id" value="{{ order.id }}">
+
+      <select name="status" class="status-select">
+
+        <option value="pending" {% if order.delivery_status == 'pending' %}selected{% endif %}>
+            📦 Pending
+        </option>
+
+        <option value="shipped" {% if order.delivery_status == 'shipped' %}selected{% endif %}>
+            🚚 Shipped
+        </option>
+
+        <option value="delivered" {% if order.delivery_status == 'delivered' %}selected{% endif %}>
+            ✅ Delivered
+        </option>
+
+      </select>
+
+      <button class="bg-indigo-600 text-white px-3 py-1 rounded hover:bg-indigo-700 text-sm">
+          Update
+      </button>
+
+    </form>
+
+    {% if order.delivery_status == 'delivered' %}
+        <p class="text-green-600 text-sm mt-1 font-semibold">Delivered ✅</p>
+    {% endif %}
+</div>
+
+</div>
+
+{% empty %}
+<p class="text-gray-500 mt-10">No sales yet.</p>
+{% endfor %}
+
+</div>
+
+{% endblock %}

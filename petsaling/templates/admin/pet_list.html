@@ -1,0 +1,168 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+
+<style>
+.table-wrapper {
+    overflow-x:auto;
+}
+.badge {
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+}
+.action-link {
+    font-weight: 600;
+    transition: .2s;
+}
+.action-link:hover {
+    text-decoration: underline;
+}
+.btn {
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-weight: 600;
+    transition: .2s;
+}
+.btn:hover {
+    transform: translateY(-1px);
+}
+</style>
+
+<div class="max-w-7xl mx-auto bg-white shadow-xl rounded-2xl p-8 border border-gray-100">
+
+<div class="flex justify-between items-center mb-6">
+    <div>
+        <h1 class="text-3xl font-bold text-gray-900">Pet Management</h1>
+        <p class="text-sm text-gray-500">Manage available pets and adoption / sale records</p>
+    </div>
+
+    <div class="flex gap-3">
+        <a href="{% url 'pet_add' %}"
+           class="btn bg-indigo-600 text-white hover:bg-indigo-700 shadow-md">
+            + Add Pet
+        </a>
+
+        <a href="{% url 'admin_adoption_applications' %}"
+           class="btn bg-yellow-500 text-white hover:bg-yellow-600 shadow-md">
+            Adoption Requests
+        </a>
+    </div>
+</div>
+
+<div class="table-wrapper rounded-xl border border-gray-200 overflow-hidden">
+
+<table class="min-w-full divide-y divide-gray-200 text-sm">
+
+<thead class="bg-indigo-50">
+<tr>
+    <th class="px-6 py-3 text-left font-semibold text-indigo-700">Name</th>
+    <th class="px-6 py-3 text-left font-semibold text-indigo-700">Species</th>
+    <th class="px-6 py-3 text-left font-semibold text-indigo-700">Type</th>
+    <th class="px-6 py-3 text-left font-semibold text-indigo-700">Price</th>
+    <th class="px-6 py-3 text-left font-semibold text-indigo-700">Status</th>
+    <th class="px-6 py-3 text-right font-semibold text-indigo-700">Actions</th>
+</tr>
+</thead>
+
+<tbody class="divide-y divide-gray-100">
+
+{% for pet in pets %}
+<tr class="hover:bg-gray-50 transition">
+
+    <td class="px-6 py-4 font-semibold text-gray-900">{{ pet.name }}</td>
+
+    <td class="px-6 py-4 text-gray-600">{{ pet.species }}</td>
+
+    <td class="px-6 py-4">
+        <span class="badge 
+        {% if pet.status == 'SALE' %}
+            bg-green-100 text-green-700
+        {% else %}
+            bg-indigo-100 text-indigo-700
+        {% endif %}">
+            {{ pet.get_status_display }}
+        </span>
+    </td>
+
+    <td class="px-6 py-4 text-gray-600">
+        {% if pet.price %}₹ {{ pet.price }}{% else %}—{% endif %}
+    </td>
+
+    <td class="px-6 py-4">
+        {% if pet.is_sold_or_adopted %}
+            <span class="badge bg-red-100 text-red-700">
+                {% if pet.status == 'SALE' %}Sold{% else %}Adopted{% endif %}
+            </span>
+        {% else %}
+            <span class="badge bg-blue-100 text-blue-700">
+                Available
+            </span>
+        {% endif %}
+    </td>
+
+    <td class="px-6 py-4 text-right space-x-3">
+
+        <!-- EDIT -->
+        <a href="{% url 'pet_edit' pet.pk %}" class="action-link text-indigo-600">
+            Edit
+        </a>
+
+        <!-- MARK STATUS -->
+        {% if pet.is_sold_or_adopted %}
+            <form method="POST"
+                  action="{% url 'pet_mark_status' pet.pk 'mark_active' %}"
+                  class="inline">
+                {% csrf_token %}
+                <button class="action-link text-green-600">
+                    Mark Active
+                </button>
+            </form>
+        {% else %}
+            <form method="POST"
+                  action="{% url 'pet_mark_status' pet.pk 'mark_sold' %}"
+                  class="inline">
+                {% csrf_token %}
+                <button class="action-link text-red-600">
+                    Mark Sold / Adopted
+                </button>
+            </form>
+        {% endif %}
+
+        <!-- DELETE (ONLY IF NOT SOLD / ADOPTED) -->
+        {% if not pet.is_sold_or_adopted %}
+            <form method="POST"
+                  action="{% url 'admin_pet_delete' pet.pk %}"
+                  class="inline"
+                  onsubmit="return confirm('⚠️ Are you sure you want to delete {{ pet.name }}?');">
+                {% csrf_token %}
+                <button class="action-link text-red-700">
+                    Delete
+                </button>
+            </form>
+        {% endif %}
+
+    </td>
+
+</tr>
+{% empty %}
+
+<tr>
+    <td colspan="6" class="text-center py-10 text-gray-400">
+        No pets available yet.
+    </td>
+</tr>
+
+{% endfor %}
+
+</tbody>
+</table>
+
+</div>
+
+</div>
+
+{% endblock %}

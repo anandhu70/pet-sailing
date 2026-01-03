@@ -1,0 +1,79 @@
+<!-- pets/templates/profile/user_profile.html -->
+
+{% extends 'base.html' %}
+
+{% block title %}Update Profile{% endblock %}
+
+{% block content %}
+
+<div class="max-w-4xl mx-auto bg-white shadow-xl rounded-xl p-8 mt-10 grid grid-cols-1 lg:grid-cols-2 gap-8">
+
+<!-- Profile Form -->
+<div>
+    <h1 class="text-3xl font-bold text-gray-900 mb-6 border-b pb-2">Your Contact Details</h1>
+    
+    <form method="post" class="space-y-4">
+        {% csrf_token %}
+        
+        <!-- Email and Username (Read-only from User model) -->
+        <div class="space-y-2 mb-4 p-4 bg-gray-50 rounded-lg">
+            <p><strong>Username:</strong> {{ user.username }}</p>
+            <p><strong>Email:</strong> {{ user.email }}</p>
+            <p class="text-sm text-gray-500">Username and Email are managed via Django Admin.</p>
+        </div>
+
+        <!-- Profile Fields (Phone, Address, Location) -->
+        {% for field in form %}
+            <div class="form-group">
+                <label for="{{ field.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-1">
+                    {{ field.label }}
+                </label>
+                <input type="{{ field.field.widget.input_type|default:'text' }}" name="{{ field.name }}" id="{{ field.id_for_label }}"
+                    class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 p-2"
+                    value="{{ field.value|default:'' }}" {% if field.field.required %}required{% endif %}>
+
+                {% if field.errors %}
+                    <p class="mt-1 text-sm text-red-600">{{ field.errors }}</p>
+                {% endif %}
+            </div>
+        {% endfor %}
+
+        <button type="submit" class="w-full py-2 px-4 bg-indigo-600 text-white font-bold rounded-lg shadow-md hover:bg-indigo-700 transition duration-150">
+            Save Details
+        </button>
+    </form>
+</div>
+
+<!-- Map/Location Display -->
+{% if profile.location_text %}
+    <div class="mt-4 lg:mt-0">
+        <h2 class="text-2xl font-semibold text-gray-800 mb-4 border-b pb-2">Your Location</h2>
+        
+        <p class="text-gray-700 mb-4">Displaying map view for: <strong>{{ profile.location_text }}</strong></p>
+        
+        <!-- Map Placeholder (non-interactive iframe) -->
+        <div class="aspect-w-16 aspect-h-9 h-96 w-full rounded-lg overflow-hidden shadow-xl">
+            <!-- Using Google Maps Embed API or a similar service to show location.
+                 NOTE: This requires a Google Maps API key if you want a dynamic map.
+                 For this example, we use a simple, static search based on the text. -->
+            <iframe
+                width="100%"
+                height="100%"
+                frameborder="0" style="border:0"
+                referrerpolicy="no-referrer-when-downgrade"
+                src="https://maps.google.com/maps?q={{ profile.location_text|urlencode }}&t=&z=13&ie=UTF8&iwloc=&output=embed"
+                allowfullscreen>
+            </iframe>
+        </div>
+
+        <p class="text-xs text-gray-500 mt-2">Map view is a visual approximation based on the text you entered in "City or Area."</p>
+    </div>
+{% else %}
+    <div class="mt-4 lg:mt-0 p-8 bg-gray-100 rounded-lg flex items-center justify-center h-full text-center">
+        <p class="text-gray-600">Enter your location in the form to see a map preview!</p>
+    </div>
+{% endif %}
+
+
+</div>
+{% endblock %}

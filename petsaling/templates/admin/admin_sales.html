@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}Buyers & Orders{% endblock %}
+
+{% block content %}
+
+<div class="max-w-7xl mx-auto">
+
+<h1 class="text-3xl font-bold mb-6 text-indigo-700">📦 Buyers & Orders</h1>
+
+<div class="bg-white shadow rounded-lg overflow-auto">
+
+<table class="w-full table-auto text-sm border-collapse">
+
+<thead class="bg-indigo-100">
+<tr>
+    <th class="p-3 text-left">Buyer</th>
+    <th class="p-3">Phone</th>
+    <th class="p-3">Address</th>
+    <th class="p-3">Pet</th>
+    <th class="p-3">Amount</th>
+    <th class="p-3">Delivery</th>
+    <th class="p-3">Action</th>
+</tr>
+</thead>
+
+<tbody>
+
+{% for order in orders %}
+<tr class="border-b hover:bg-gray-50">
+
+<td class="p-3 font-semibold">
+    {{ order.user.username }}
+</td>
+
+<td class="p-3">
+    {{ order.user.userprofile.phone_number|default:"Not added" }}
+</td>
+
+<td class="p-3 max-w-xs truncate">
+    {{ order.user.userprofile.address|default:"Not added" }}
+</td>
+
+<td class="p-3 text-indigo-600 font-semibold">
+    {{ order.pet.name }}
+</td>
+
+<td class="p-3 font-semibold">
+    ₹ {{ order.amount }}
+</td>
+
+<td class="p-3">
+    {% if order.delivery_status == 'pending' %}
+        <span class="bg-yellow-100 text-yellow-700 px-2 py-1 rounded text-xs">📦 Packing</span>
+    {% elif order.delivery_status == 'shipped' %}
+        <span class="bg-blue-100 text-blue-700 px-2 py-1 rounded text-xs">🚚 Shipped</span>
+    {% elif order.delivery_status == 'delivered' %}
+        <span class="bg-green-100 text-green-700 px-2 py-1 rounded text-xs">✅ Delivered</span>
+    {% endif %}
+</td>
+
+<td class="p-3">
+
+{% if order.delivery_status != 'delivered' %}
+
+<form method="POST" action="{% url 'mark_delivered' order.pk %}">
+    {% csrf_token %}
+    <button class="bg-green-600 hover:bg-green-700 text-white text-xs px-3 py-1 rounded shadow">
+        ✅ Mark Delivered
+    </button>
+</form>
+
+{% else %}
+    <span class="text-gray-400 text-xs">Completed</span>
+{% endif %}
+
+</td>
+
+</tr>
+
+{% empty %}
+<tr>
+<td colspan="7" class="text-center py-6 text-gray-500">
+    No sales yet.
+</td>
+</tr>
+{% endfor %}
+
+</tbody>
+
+</table>
+
+</div>
+
+</div>
+
+{% endblock %}

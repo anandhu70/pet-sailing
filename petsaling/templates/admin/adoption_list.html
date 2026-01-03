@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+
+{% block title %}Adoption Applications{% endblock %}
+
+{% block content %}
+
+<style>
+.table-container { overflow-x: auto; }
+.action-btn {
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-weight: 600;
+    transition: all .2s ease;
+}
+.action-btn:hover { transform: scale(1.05); }
+.approve-btn { background: #dcfce7; color: #15803d; }
+.reject-btn { background: #fee2e2; color: #b91c1c; }
+.approve-btn:hover { background: #bbf7d0; }
+.reject-btn:hover { background: #fecaca; }
+.profile-card {
+    background:#f9fafb;
+    padding:8px;
+    border-radius:8px;
+    font-size:13px;
+}
+</style>
+
+<div class="max-w-6xl mx-auto bg-white shadow-xl rounded-2xl p-8 border border-gray-100">
+
+<div class="flex justify-between items-center mb-6">
+    <div>
+        <h1 class="text-3xl font-bold text-gray-900">Adoption Applications</h1>
+        <p class="text-gray-500 text-sm">Review adoption requests with user profiles</p>
+    </div>
+    <a href="{% url 'admin_pet_list' %}" class="text-indigo-600 hover:text-indigo-800 font-semibold">
+        ← Back to Dashboard
+    </a>
+</div>
+
+<div class="table-container">
+
+<table class="min-w-full divide-y divide-gray-200 text-sm border">
+
+<thead class="bg-indigo-50">
+<tr>
+    <th class="px-4 py-3 text-left">Pet</th>
+    <th class="px-4 py-3">User</th>
+    <th class="px-4 py-3">Profile</th>
+    <th class="px-4 py-3">Reason</th>
+    <th class="px-4 py-3">Date</th>
+    <th class="px-4 py-3 text-right">Action</th>
+</tr>
+</thead>
+
+<tbody>
+
+{% for application in applications %}
+<tr class="hover:bg-gray-50">
+
+<td class="px-4 py-3 font-bold text-indigo-700">
+  <a href="{% url 'pet_detail' application.pet.pk %}" class="hover:underline">
+      {{ application.pet.name }}
+  </a>
+</td>
+
+<td class="px-4 py-3 font-semibold text-gray-800">
+    {{ application.applicant.username }}
+</td>
+
+<td class="px-4 py-3">
+    {% with profile=application.applicant.userprofile %}
+    <div class="profile-card space-y-1">
+        <div>📞 {{ profile.phone_number|default:"Not added" }}</div>
+        <div>🏠 {{ profile.address|default:"Not added" }}</div>
+    </div>
+    {% endwith %}
+</td>
+
+<td class="px-4 py-3 text-gray-600">{{ application.reason }}</td>
+
+<td class="px-4 py-3 text-gray-500">
+    {{ application.applied_at|date:"M d, Y" }}
+</td>
+
+<td class="px-4 py-3 text-right space-x-2">
+
+<form method="POST" action="{% url 'approve_adoption' application.pk 'approve' %}" class="inline">
+    {% csrf_token %}
+    <button class="action-btn approve-btn">✓ Approve</button>
+</form>
+
+<form method="POST" action="{% url 'approve_adoption' application.pk 'reject' %}" class="inline">
+    {% csrf_token %}
+    <button class="action-btn reject-btn">✕ Reject</button>
+</form>
+
+</td>
+
+</tr>
+{% empty %}
+<tr><td colspan="6" class="text-center py-6 text-gray-400">No pending requests</td></tr>
+{% endfor %}
+
+</tbody>
+</table>
+</div>
+
+</div>
+{% endblock %}

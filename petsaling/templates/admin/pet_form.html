@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ action }} Pet{% endblock %}
+
+{% block content %}
+
+<style>
+.form-wrapper {
+    background: white;
+    border-radius: 16px;
+    padding: 32px;
+    box-shadow: 0 12px 24px rgba(0,0,0,.08);
+}
+.form-group input,
+.form-group select,
+.form-group textarea {
+    display: block;
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    font-size: 14px;
+    transition: all .2s ease;
+}
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+    outline: none;
+    border-color: #4f46e5;
+    box-shadow: 0 0 0 3px rgba(79,70,229,0.3);
+}
+.primary-btn {
+    background: linear-gradient(to right, #22c55e, #16a34a);
+    transition: all .2s ease;
+}
+.primary-btn:hover {
+    filter: brightness(110%);
+    transform: translateY(-1px);
+}
+</style>
+
+<div class="max-w-xl mx-auto mt-12 form-wrapper">
+
+<h1 class="text-2xl font-bold text-gray-900 mb-6 text-center">
+    {{ action }} Pet
+</h1>
+
+<form method="POST" enctype="multipart/form-data" class="space-y-6">
+    {% csrf_token %}
+
+    {% for field in form %}
+    <div class="form-group">
+        <label class="block text-sm font-semibold text-gray-700 mb-1">
+            {{ field.label }}
+        </label>
+        {{ field }}
+
+        {% if field.help_text %}
+        <p class="text-xs text-gray-400 mt-1">{{ field.help_text }}</p>
+        {% endif %}
+
+        {% for error in field.errors %}
+        <p class="text-xs text-red-600 mt-1">{{ error }}</p>
+        {% endfor %}
+    </div>
+    {% endfor %}
+
+    <button type="submit" class="primary-btn w-full py-3 text-white font-bold rounded-lg">
+        {{ action }} Pet
+    </button>
+</form>
+
+<a href="{% url 'admin_pet_list' %}" class="block mt-6 text-center text-indigo-600 hover:text-indigo-800 font-semibold">
+    ← Back to Admin Dashboard
+</a>
+
+</div>
+
+{% endblock %}

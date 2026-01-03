@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>{% block title %}PetHub Dashboard{% endblock %}</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter&family=Poppins&family=Roboto&family=Montserrat&display=swap" rel="stylesheet">
+
+<style>
+:root {
+    --bg: #f3f4f6;
+    --card: rgba(255,255,255,0.92);
+    --primary: #4f46e5;
+    --text: #1f2937;
+}
+
+/* DARK MODE */
+.dark {
+    --bg: #0f172a;
+    --card: #020617;
+    --text: #1ca3d4;
+}
+
+body {
+    font-family: var(--font, 'Inter'), sans-serif;
+    background-color: var(--bg);
+    color: var(--text);
+    transition: all .3s ease;
+}
+
+.glass {
+    background: var(--card);
+    backdrop-filter: blur(18px);
+}
+
+/* SIDEBAR */
+.sidebar-link {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    font-weight: 600;
+    color: var(--text);
+    transition: all .25s ease;
+}
+.sidebar-link:hover {
+    background: var(--primary);
+    color: white;
+    transform: translateX(4px);
+}
+.sidebar-link.active {
+    background: var(--primary);
+    color: white;
+}
+
+.section-title {
+    font-size: 12px;
+    margin-top: 12px;
+    color: #9ca3af;
+    font-weight: 700;
+}
+
+header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+}
+
+/* SETTINGS UI */
+#settingsPanel {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    background: var(--card);
+    border-radius: 14px;
+    padding: 14px;
+    box-shadow: 0 15px 30px rgba(0,0,0,.25);
+    width: 240px;
+    display: none;
+}
+
+.settings-btn {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    background: var(--primary);
+    color: white;
+    padding: 12px;
+    border-radius: 50%;
+    cursor: pointer;
+    box-shadow: 0 10px 25px rgba(0,0,0,.25);
+}
+.settings-btn:hover {
+    transform: scale(1.1);
+}
+
+select, button {
+    width: 100%;
+    margin-top: 6px;
+    padding: 6px;
+    border-radius: 6px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="flex min-h-screen">
+
+    {% block sidebar %}
+    <!-- SIDEBAR -->
+    <aside class="w-64 glass shadow-lg fixed h-screen p-5">
+        <h2 class="text-2xl font-black text-indigo-600 mb-8 text-center">🐾 PetHub</h2>
+
+        {% with request.resolver_match.url_name as current %}
+        <nav class="space-y-2 text-sm">
+
+            <a href="{% url 'home' %}" class="sidebar-link {% if current == 'home' %}active{% endif %}">🏠 Dashboard</a>
+            <a href="{% url 'campaign_list' %}" class="sidebar-link {% if current == 'campaign_list' %}active{% endif %}">🎯 Campaigns</a>
+
+            {% if user.is_authenticated %}
+            <div class="section-title">ACCOUNT</div>
+            <a href="{% url 'user_profile' %}" class="sidebar-link {% if current == 'user_profile' %}active{% endif %}">👤 Profile</a>
+            <a href="{% url 'buyer_dashboard' %}" class="sidebar-link {% if current == 'buyer_dashboard' %}active{% endif %}">📦 My Orders</a>
+            {% endif %}
+
+            {% if user.is_superuser %}
+            <div class="section-title">ADMIN</div>
+            <a href="{% url 'admin_pet_list' %}" class="sidebar-link {% if current == 'admin_pet_list' %}active{% endif %}">⚙ Pets</a>
+            <a href="{% url 'admin_sales' %}" class="sidebar-link {% if current == 'admin_sales' %}active{% endif %}">📊 Orders</a>
+            {% endif %}
+
+            <div class="section-title">AUTH</div>
+            {% if user.is_authenticated %}
+            <form method="POST" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <button class="sidebar-link text-red-600">🚪 Logout</button>
+            </form>
+            {% else %}
+            <a href="{% url 'login' %}" class="sidebar-link {% if current == 'login' %}active{% endif %}">🔑 Login</a>
+            <a href="{% url 'register' %}" class="sidebar-link {% if current == 'register' %}active{% endif %}">✍ Register</a>
+            {% endif %}
+
+        </nav>
+        {% endwith %}
+    </aside>
+    {% endblock %}
+
+    <!-- MAIN CONTENT -->
+    <div class="flex-1 {% block main_margin %}ml-64{% endblock %}">
+
+        <header class="glass shadow-md px-6 py-4 flex justify-between items-center">
+            <div>
+                <h3 class="font-bold">{% block page_title %}Dashboard{% endblock %}</h3>
+                <p class="text-xs text-gray-500">Manage your pets efficiently</p>
+            </div>
+            <div class="font-semibold">
+                {% if user.is_authenticated %}Welcome {{ user.username }}{% endif %}
+            </div>
+        </header>
+
+        <main class="p-6">
+            {% for message in messages %}
+            <div class="bg-green-100 text-green-900 p-3 mb-3 rounded">
+                {{ message }}
+            </div>
+            {% endfor %}
+
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+</div>
+
+<!-- SETTINGS BUTTON -->
+<div class="settings-btn" onclick="toggleSettings()">⚙</div>
+
+<!-- SETTINGS PANEL -->
+<div id="settingsPanel">
+    <h4 class="font-bold mb-2">Appearance</h4>
+
+    <label>Theme</label>
+    <select onchange="setTheme(this.value)">
+        <option value="light">Light</option>
+        <option value="dark">Dark</option>
+    </select>
+
+    <label>Font</label>
+    <select onchange="setFont(this.value)">
+        <option value="Inter">Inter</option>
+        <option value="Poppins">Poppins</option>
+        <option value="Roboto">Roboto</option>
+        <option value="Montserrat">Montserrat</option>
+    </select>
+
+    <label>Accent</label>
+    <select onchange="setColor(this.value)">
+        <option value="#4f46e5">Indigo</option>
+        <option value="#22c55e">Green</option>
+        <option value="#ec4899">Pink</option>
+        <option value="#f97316">Orange</option>
+        <option value="#06b6d4">Cyan</option>
+    </select>
+
+    <button onclick="resetSettings()">Reset</button>
+</div>
+
+<script>
+function toggleSettings() {
+    const panel = document.getElementById("settingsPanel");
+    panel.style.display = panel.style.display === "block" ? "none" : "block";
+}
+
+function setTheme(mode) {
+    document.body.classList.toggle("dark", mode === "dark");
+    localStorage.setItem("theme", mode);
+}
+
+function setFont(font) {
+    document.documentElement.style.setProperty("--font", font);
+    localStorage.setItem("font", font);
+}
+
+function setColor(color) {
+    document.documentElement.style.setProperty("--primary", color);
+    localStorage.setItem("color", color);
+}
+
+function resetSettings() {
+    localStorage.clear();
+    location.reload();
+}
+
+window.onload = () => {
+    const theme = localStorage.getItem("theme");
+    const font = localStorage.getItem("font");
+    const color = localStorage.getItem("color");
+
+    if (theme === "dark") document.body.classList.add("dark");
+    if (font) document.documentElement.style.setProperty("--font", font);
+    if (color) document.documentElement.style.setProperty("--primary", color);
+};
+</script>
+
+</body>
+</html>
